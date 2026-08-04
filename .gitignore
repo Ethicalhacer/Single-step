@@ -1,0 +1,22 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtualenv
+venv/
+ENV/
+env/
+
+# SQLite and local DB
+*.sqlite3
+story.db
+
+# Environment files
+.env
+
+# Static uploads (don't commit user-uploaded images)
+static/uploads/
+
+# macOS
+.DS_Store

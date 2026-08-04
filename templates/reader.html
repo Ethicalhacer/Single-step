@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-5xl mx-auto">
+    {% if chapters %}
+        {% for chapter in chapters %}
+        <!-- Main Card: Changed from grid to flex to lock column heights together perfectly -->
+        <div class="flex flex-col md:flex-row bg-white shadow-xl rounded-lg overflow-hidden mb-12 border border-stone-200 w-full">
+            
+            <!-- Left Column: Media / Placeholder (Updated container with bg-stone-900 or bg-white to contrast the contained image) -->
+<div class="w-full md:w-1/2 h-72 md:h-auto relative overflow-hidden bg-stone-900 flex-shrink-0">
+    {% if chapter.image_filename %}
+        <!-- Changed object-cover to object-contain -->
+        <img src="{{ url_for('static', filename='uploads/' + chapter.image_filename) }}" 
+             class="absolute inset-0 w-full h-full object-contain object-center block p-2" 
+             alt="Story Illustration">
+    {% else %}
+        <div class="flex items-center justify-center absolute inset-0 text-stone-300 italic bg-stone-50 select-none">
+            Visual Anchor Pending
+        </div>
+    {% endif %}
+</div>
+
+            <!-- Right Column: Story Details (Takes up the other 50% width) -->
+            <div class="w-full md:w-1/2 p-8 md:p-12 page-shadow flex flex-col justify-between">
+                <div>
+                    <span class="text-xs uppercase tracking-widest text-amber-700">{{ chapter.timestamp.strftime('%B %d, %Y') }}</span>
+                    <h2 class="text-3xl mt-2 mb-6">{{ chapter.title }}</h2>
+                    <div class="prose prose-stone leading-relaxed text-stone-700 whitespace-pre-line">
+                        {{ chapter.content }}
+                    </div>
+                    
+                    <!-- Interactive Metrics Buttons -->
+                    <div class="mt-12 pt-6 border-t border-stone-100 flex space-x-6 text-sm">
+                        <button id="insightful-btn-{{ chapter.id }}" onclick="sendReaction({{ chapter.id }}, 'insightful')" class="text-stone-500 hover:text-amber-700 font-medium transition flex items-center space-x-2 bg-stone-50 px-3 py-1.5 rounded border border-stone-200">
+                            <span>💡 Insightful</span>
+                            <span id="insightful-{{ chapter.id }}" class="bg-stone-200 text-stone-700 text-xs px-2 py-0.5 rounded-full font-bold">{{ chapter.insightful_count or 0 }}</span>
+                        </button>
+
+                        <button id="moved-btn-{{ chapter.id }}" onclick="sendReaction({{ chapter.id }}, 'moved')" class="text-stone-500 hover:text-amber-700 font-medium transition flex items-center space-x-2 bg-stone-50 px-3 py-1.5 rounded border border-stone-200">
+                            <span>❤️ Moved</span>
+                            <span id="moved-{{ chapter.id }}" class="bg-stone-200 text-stone-700 text-xs px-2 py-0.5 rounded-full font-bold">{{ chapter.moved_count or 0 }}</span>
+                        </button>
+                    </div>
+
+                    <!-- ─── UNLIMITED DISCUSSIONS & COMMENTS BOX ─── -->
+                    <div class="mt-8 pt-6 border-t border-stone-100">
+                        <h3 class="text-lg font-serif text-stone-700 mb-4">Thoughts & Opinions</h3>
+                        
+                        <!-- Logged Comments List -->
+                        <div class="space-y-4 mb-6 max-h-96 overflow-y-auto pr-2">
+                            {% if chapter.comments %}
+                                {% for comment in chapter.comments %}
+                                    <div class="bg-stone-50 p-4 rounded-lg border border-stone-100 text-sm">
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="font-bold text-stone-700">{{ comment.author_name }}</span>
+                                            <span class="text-xs text-stone-400">{{ comment.timestamp.strftime('%b %d, %Y - %I:%M %p') }}</span>
+                                        </div>
+                                        <p class="text-stone-600 leading-relaxed whitespace-pre-line break-words">{{ comment.text }}</p>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-xs italic text-stone-400">No opinions left yet. Be the first to share your thoughts.</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Drop-In Unlimited Opinion Form -->
+                        <form action="/chapter/{{ chapter.id }}/comment" method="POST" class="space-y-3">
+                            <div class="grid grid-cols-1 gap-2">
+                                <input type="text" name="author_name" placeholder="Your Name (or Anonymous)" class="w-full p-2 text-sm border border-stone-200 rounded focus:outline-none focus:border-amber-500 bg-stone-50">
+                                <textarea name="comment_text" rows="3" placeholder="Type your opinion here (write as much as you like)..." required class="w-full p-2 text-sm border border-stone-200 rounded focus:outline-none focus:border-amber-500 bg-stone-50 resize-y"></textarea>
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="submit" class="text-xs uppercase tracking-wider bg-stone-700 text-white px-4 py-2 rounded hover:bg-amber-800 transition font-medium">
+                                    Post Comment
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <!-- ─── END OF COMMENT BLOCK ─── -->
+
+                </div>
+            </div> <!-- End of Right Column -->
+
+        </div> <!-- End of Main Card -->
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-20 bg-white rounded-lg border border-stone-200 shadow-sm">
+            <h3 class="text-2xl font-serif text-stone-600 mb-2">The manuscript is currently blank.</h3>
+            <p class="text-stone-400">Time to log in and take your first step.</p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+// Highlight buttons the user previously clicked
+document.addEventListener("DOMContentLoaded", () => {
+    {% for chapter in chapters %}
+        if (localStorage.getItem('react-{{ chapter.id }}-insightful') === 'true') {
+            setButtonState({{ chapter.id }}, 'insightful', true);
+        }
+        if (localStorage.getItem('react-{{ chapter.id }}-moved') === 'true') {
+            setButtonState({{ chapter.id }}, 'moved', true);
+        }
+    {% endfor %}
+});
+
+function setButtonState(chapterId, type, isActive) {
+    const btn = document.getElementById(`${type}-btn-${chapterId}`);
+    if (!btn) return;
+    if (isActive) {
+        btn.classList.remove('bg-stone-50', 'text-stone-500');
+        btn.classList.add('bg-amber-100', 'text-amber-900', 'border-amber-400');
+    } else {
+        btn.classList.remove('bg-amber-100', 'text-amber-900', 'border-amber-400');
+        btn.classList.add('bg-stone-50', 'text-stone-500');
+    }
+}
+
+function sendReaction(chapterId, type) {
+    const storageKey = `react-${chapterId}-${type}`;
+    const hasReacted = localStorage.getItem(storageKey) === 'true';
+    const action = hasReacted ? 'subtract' : 'add';
+
+    fetch(`/react/${chapterId}/${type}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ action: action })
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById(`insightful-${chapterId}`).innerText = data.insightful;
+        document.getElementById(`moved-${chapterId}`).innerText = data.moved;
+        
+        if (hasReacted) {
+            localStorage.removeItem(storageKey);
+            setButtonState(chapterId, type, false);
+        } else {
+            localStorage.setItem(storageKey, 'true');
+            setButtonState(chapterId, type, true);
+        }
+    })
+    .catch(error => console.error('Error recording reaction:', error));
+}
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-md border border-stone-200 mt-16">
+    <h2 class="text-2xl font-serif text-center mb-6 text-stone-900">Identify the Author</h2>
+    
+    <form action="/login" method="POST" class="space-y-4">
+        <div>
+            <label class="block text-xs uppercase tracking-widest text-stone-500 font-bold mb-1">Username</label>
+            <input type="text" name="username" required class="w-full p-3 border border-stone-300 rounded bg-stone-50">
+        </div>
+        <div>
+            <label class="block text-xs uppercase tracking-widest text-stone-500 font-bold mb-1">Passkey</label>
+            <input type="password" name="password" required class="w-full p-3 border border-stone-300 rounded bg-stone-50">
+        </div>
+        <button type="submit" class="w-full bg-stone-900 text-white p-3 rounded font-bold hover:bg-stone-800 transition">
+            Unlock Desk
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -1,2 +1,5 @@
 # Sigle-step
-This website is my first website where i will write about stories, biographies or any
+
+This repository contains a small Flask app for publishing stories and short biographies.
+
+See README in the repo for running locally.

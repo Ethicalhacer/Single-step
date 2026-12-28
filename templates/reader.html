@@ -128,11 +128,14 @@ function sendReaction(chapterId, type) {
         },
         body: JSON.stringify({ action: action })
     })
-    .then(response => response.json())
+    .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+    })
     .then(data => {
         document.getElementById(`insightful-${chapterId}`).innerText = data.insightful;
         document.getElementById(`moved-${chapterId}`).innerText = data.moved;
-        
+
         if (hasReacted) {
             localStorage.removeItem(storageKey);
             setButtonState(chapterId, type, false);

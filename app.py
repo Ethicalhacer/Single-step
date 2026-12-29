@@ -125,6 +125,9 @@ def add_comment(chapter_id):
 
     return redirect(url_for('home'))
 
+@app.route('/health')
+def health():
+    return {"status": "ok"}, 200
 
 if __name__ == '__main__':
     host = os.environ.get('HOST', '0.0.0.0')
